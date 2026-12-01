@@ -1,17 +1,17 @@
 # lucians-ascii-motion
 
-> Dokumentasi utama studio dan galeri preview tersedia di [../README.md](../README.md).
+> Full showcase and repository overview live in [../README.md](../README.md).
 
-Engine animasi ASCII art berwarna real-time berbasis Python (`pygame` + `numpy` + `opencv-python` + `pillow`) dengan dua karya utama: **Sunset Meadow** (`main.py`) dan **7-Cat Afternoon Street** (`cat_room.py`).
+Real-time colored ASCII motion art engine in Python (`pygame` + `numpy` + `opencv-python` + `pillow`) powering two scenes: **Sunset Meadow** (`main.py`) and **7-Cat Afternoon Street** (`cat_room.py`).
 
-## Fitur Utama
+## Key Features
 
-- **Renderer ASCII Vectorized (`src/renderer.py`)**: glyph atlas dirender sekali lewat `pygame.font`, lalu dikomposit per frame dengan NumPy + OpenCV dalam mode true-color (`bg`/`fg`) maupun mode klasik (`C`).
-- **Sunset Meadow (`main.py`)**: masker float `0..1` untuk `sky`, `plane`, `figure`, `hair`, `trees`, dan `grass`, lengkap dengan awan parallax dua lapis, lampu pesawat berkedip, hembusan angin, mode `--terminal` (true-color ANSI), dan ekspor `--loop` mulus.
-- **7-Cat Afternoon Street (`cat_room.py`)**: adegan jalanan sore 35mm format 1:1 dengan 7 kucing animasi (termasuk Evil Larry yang mengintip dari balik batang pohon), goyangan kanopi pohon, berkas cahaya matahari diagonal, daun berguguran, serta penskalaan loop otomatis agar durasi panjang (misal `--seconds 30`) tetap menjaga kecepatan animasi.
-- **Ekspor Headless IG Feed & Reels**: ekspor `.mp4` H.264 native (`1080×1080` pada `--cols 270`, atau `1080×1920` dengan `--reels`) dan `.gif` (`main.py`) tanpa membuka jendela.
+- **Vectorized ASCII Renderer (`src/renderer.py`)**: builds a glyph atlas once via `pygame.font`, then composites every frame with NumPy and OpenCV in true-color (`bg`/`fg`) or classic color mode (`C`).
+- **Sunset Meadow (`main.py`)**: smooth float `0..1` masks for `sky`, `plane`, `figure`, `hair`, `trees`, and `grass`, paired with two-layer parallax clouds, blinking beacon lights, shared wind gusts, live `--terminal` true-color ANSI output, and `--loop` export.
+- **7-Cat Afternoon Street (`cat_room.py`)**: 35mm golden-hour 1:1 street scene with 7 animated cats (including Evil Larry peeking behind the tree trunk), swaying tree canopy, diagonal sunbeam, falling leaves, and automatic cycle scaling so longer exports (e.g. `--seconds 30`) preserve snappy motion speed.
+- **Headless MP4 & GIF Export**: render H.264 `.mp4` (`1080×1080` at `--cols 270`, or centered `1080×1920` vertical canvas with `--reels`) and animated `.gif` (`main.py`) without opening a GUI window.
 
-## Instalasi
+## Installation
 
 ```bash
 cd lucians-ascii-motion
@@ -26,7 +26,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Cara Menjalankan
+## Running Locally
 
 ```bash
 # Scene 1: Sunset Meadow
@@ -39,47 +39,45 @@ python cat_room.py
 python cat_room.py --cols 270 --fps 30
 ```
 
-## Kontrol Keyboard
+## Keyboard Controls
 
-| Tombol | Fungsi |
+| Key | Action |
 |---|---|
-| `SPACE` | Pause / lanjutkan animasi |
-| `UP` / `DOWN` | Naikkan / turunkan kecepatan awan (`main.py`) |
-| `LEFT` / `RIGHT` | Kurangi / tambah jumlah partikel (`main.py`) |
-| `M` | Tampilkan / sembunyikan debug view masker (`main.py`) |
-| `C` | Toggle mode warna true-color vs mode klasik |
-| `H` | Sembunyikan / tampilkan HUD |
-| `S` | Simpan screenshot ke `output/` |
-| `R` | Mulai / hentikan rekaman video MP4 ke `output/` |
-| `ESC` | Keluar |
+| `SPACE` | Pause / resume animation |
+| `UP` / `DOWN` | Increase / decrease cloud speed (`main.py`) |
+| `LEFT` / `RIGHT` | Decrease / increase particle count (`main.py`) |
+| `M` | Toggle mask debug overlay (`main.py`) |
+| `C` | Toggle true-color mode vs classic color mode |
+| `H` | Show / hide HUD overlay |
+| `S` | Save PNG screenshot to `output/` |
+| `R` | Start / stop MP4 video recording to `output/` |
+| `ESC` | Quit |
 
-## Cara Ganti Foto & Edit Masker Manual (`main.py`)
+## Custom Reference Photo & Manual Masks (`main.py`)
 
-1. Ganti file `assets/reference.jpg` dengan foto baru, atau jalankan dengan `--image path/ke/foto.jpg`.
-2. Untuk mengedit masker manual, ekspor masker otomatis ke PNG:
+1. Replace `assets/reference.jpg` or pass `--image path/to/photo.jpg`.
+2. Export auto-generated masks to PNG for manual touch-ups:
    ```bash
    python tools/make_masks.py
    ```
-3. Edit file grayscale di `assets/masks/` (`sky.png`, `plane.png`, `figure.png`, `hair.png`, `trees.png`, `grass.png`). Putih (`255`) = bergerak penuh, hitam (`0`) = diam.
-4. Jalankan ulang `python main.py`. Jika file `assets/masks/<nama>.png` ada, program otomatis memakainya.
+3. Edit the grayscale masks in `assets/masks/` (`sky.png`, `plane.png`, `figure.png`, `hair.png`, `trees.png`, `grass.png`). White (`255`) = full motion, black (`0`) = static.
+4. Re-run `python main.py`. Any PNG present in `assets/masks/<name>.png` overrides the automatic mask.
 
-## Cara Ekspor Video & GIF
-
-Ekspor headless (tanpa membuka jendela):
+## Headless Video & GIF Export
 
 ```bash
-# Sunset Meadow - IG Feed (1080x1080) & IG Reels (1080x1920) loop mulus
+# Sunset Meadow - seamless 1080x1080 & 1080x1920 H.264 MP4 loops
 python main.py --cols 270 --fps 30 --seconds 10 --loop --export output/sunset_feed.mp4
 python main.py --cols 270 --fps 30 --seconds 10 --loop --reels --export output/sunset_reels.mp4
 
-# Sunset Meadow - GIF
+# Sunset Meadow - animated GIF
 python main.py --export output/lucians.gif --seconds 6
 
-# 7-Cat Afternoon Street - IG Feed (1080x1080) & IG Reels (1080x1920) 30 detik
+# 7-Cat Afternoon Street - 30s 1080x1080 & 1080x1920 H.264 MP4 loops
 python cat_room.py --cols 270 --fps 30 --seconds 30 --export output/cat_street_feed_30s.mp4
 python cat_room.py --cols 270 --fps 30 --seconds 30 --reels --export output/cat_street_reels_30s.mp4
 ```
 
-## Kredit
+## Credits
 
 by Lucians (@lucians.ascii)

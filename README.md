@@ -1,21 +1,35 @@
 <div align="center">
 
 ```text
-  _            _    _    ____   ____ ___ ___
- | |_   _  ___(_)  / \  / ___| / ___|_ _|_ _|
- | | | | |/ __| | / _ \ \___ \| |    | | | |
- | | |_| | (__| |/ ___ \ ___) | |___ | | | |
- |_|\__,_|\___|_|_/   \_\____/ \____|___|___|
-             by @lucians.ascii
+ mmmm                             ##        mm       mmmm       mmmm    mmmmmm    mmmmmm  
+ ""##                             ""       ####    m#""""#    ##""""#   ""##""    ""##""  
+   ##      ##    ##   m#####m   ####       ####    ##m       ##"          ##        ##    
+   ##      ##    ##  ##"    "     ##      ##  ##    "####m   ##           ##        ##    
+   ##      ##    ##  ##           ##      ######        "##  ##m          ##        ##    
+   ##mmm   ##mmm###  "##mmmm#  mmm##mmm  m##  ##m  #mmmmm#"   ##mmmm#   mm##mm    mm##mm  
+    """"    """" ""    """""   """"""""  ""    ""   """""       """"    """"""    """"""  
 ```
 
-**Studio animasi ASCII art berwarna real-time berbasis Python** (`pygame` + `numpy` + `opencv-python` + `pillow`) dengan dukungan jendela interaktif, playback ANSI true-color di terminal, dan ekspor headless MP4 H.264 loop mulus untuk **Instagram Feed (`1080×1080`)** dan **Reels (`1080×1920`)**.
+**Living scenes rendered in colored ASCII.**
+
+<p align="center">
+  <a href="https://instagram.com/lucians.ascii"><img src="https://img.shields.io/badge/CREATOR-@LUCIANS.ASCII-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Creator @lucians.ascii" /></a>
+  <img src="https://img.shields.io/badge/PYTHON-3.10+-000000?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/NUMPY-VECTORIZED-013243?style=for-the-badge&logo=numpy&logoColor=white" alt="NumPy Vectorized" />
+  <img src="https://img.shields.io/badge/OPENCV-FX_%26_VIDEO-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white" alt="OpenCV FX & Video" />
+  <br />
+  <img src="https://img.shields.io/badge/PYGAME-REAL--TIME-2EA44F?style=for-the-badge" alt="Pygame Real-Time" />
+  <img src="https://img.shields.io/badge/TERMINAL-TRUE--COLOR_ANSI-FF6B6B?style=for-the-badge" alt="True-Color ANSI Terminal" />
+  <img src="https://img.shields.io/badge/EXPORT-H.264_MP4_%26_GIF-1B1F23?style=for-the-badge" alt="Export H.264 MP4 & GIF" />
+</p>
+
+Real-time colored ASCII motion engine in Python with interactive window playback, live true-color terminal mode, and seamless headless H.264 MP4 &amp; GIF export.
 
 </div>
 
 ---
 
-## Showcase Karya
+## Showcase
 
 <table>
   <tr>
@@ -24,49 +38,49 @@
       <br />
       <strong>1. Sunset Meadow</strong> (<code>lucians-ascii-motion/main.py</code>)
       <br />
-      <sub>Senja berkabut dengan awan parallax dua lapis, pesawat siluet dengan lampu berkedip, hembusan rambut/pohon/rumput berbasis masker, mode terminal ANSI (<code>--terminal</code>), serta ekspor loop mulus IG Feed &amp; Reels.</sub>
+      <sub>Misty golden sunset with two-layer parallax clouds, blinking airplane silhouette, mask-driven hair/tree/grass sway, live true-color ANSI terminal playback (<code>--terminal</code>), and seamless loop export in square (<code>1080×1080</code>) or vertical (<code>1080×1920</code>) format.</sub>
     </td>
     <td width="50%" align="center">
       <img src="docs/previews/cat_street.jpg" alt="7-Cat Afternoon Street ASCII Motion" width="100%" />
       <br />
       <strong>2. 7-Cat Afternoon Street</strong> (<code>lucians-ascii-motion/cat_room.py</code>)
       <br />
-      <sub>Jalanan sore nuansa film 35mm format 1:1 dengan 7 kucing animasi (termasuk Evil Larry yang mengintip dari balik batang pohon), kanopi pohon bergoyang, berkas cahaya matahari diagonal, daun berguguran, dan ekspor loop 30 detik IG Feed &amp; Reels.</sub>
+      <sub>35mm golden-hour 1:1 street scene featuring 7 animated cats (including Evil Larry peeking from behind the tree trunk), swaying tree canopy, diagonal sunbeam, drifting leaves, and seamless 30-second loop export in square (<code>1080×1080</code>) or vertical (<code>1080×1920</code>) format.</sub>
     </td>
   </tr>
 </table>
 
 ---
 
-## Struktur Repositori
+## Project Structure
 
 ```text
 luciASCII/
 ├── docs/
-│   └── previews/                 # Gambar preview ringan (720x720) untuk README
+│   └── previews/                 # Lightweight preview thumbnails (720x720) for README
 │       ├── sunset_meadow.jpg
 │       └── cat_street.jpg
 └── lucians-ascii-motion/
-    ├── main.py                   # Scene 1: Sunset Meadow + ANSI terminal + exporter IG
-    ├── cat_room.py               # Scene 2: 7-Cat Afternoon Street (1:1 Feed & Reels)
-    ├── config.py                 # Konfigurasi grid, ramp karakter, color grading, dan path
-    ├── requirements.txt          # Dependensi Python
-    ├── README.md                 # Dokumentasi teknis modul & masker manual
+    ├── main.py                   # Scene 1: Sunset Meadow + ANSI terminal + video/GIF exporter
+    ├── cat_room.py               # Scene 2: 7-Cat Afternoon Street (1:1 & vertical export)
+    ├── config.py                 # Grid size, character ramp, color grading, and paths
+    ├── requirements.txt          # Python dependencies
+    ├── README.md                 # Module documentation & manual mask guide
     ├── src/
     │   ├── renderer.py           # Vectorized ASCII glyph renderer & true-color grading
-    │   ├── effects.py            # Efek animasi berbasis masker & hembusan angin
-    │   ├── masks.py              # Generator & loader masker otomatis / manual PNG
-    │   ├── particles.py          # Partikel cahaya & butiran film
-    │   └── hud.py                # Overlay HUD terminal transparan
+    │   ├── effects.py            # Mask-driven motion effects & global wind gusts
+    │   ├── masks.py              # Automatic mask generator & manual PNG loader
+    │   ├── particles.py          # Light particles & film grain
+    │   └── hud.py                # Translucent terminal HUD overlay
     ├── tools/
-    │   └── make_masks.py         # Tool ekspor masker otomatis ke assets/masks/*.png
-    ├── assets/                   # Foto referensi & sprite GIF kucing
-    └── output/                   # Hasil ekspor video/screenshot lokal (di-ignore Git)
+    │   └── make_masks.py         # Export generated masks to assets/masks/*.png
+    ├── assets/                   # Reference photos & animated cat GIF sprites
+    └── output/                   # Local rendered videos & screenshots (git-ignored)
 ```
 
 ---
 
-## Instalasi
+## Quick Start
 
 ```bash
 git clone https://github.com/luciaans/luciASCII.git
@@ -85,63 +99,63 @@ pip install -r requirements.txt
 
 ---
 
-## Cara Menjalankan & Ekspor Video
+## Running & Exporting Scenes
 
-Jalankan perintah berikut dari dalam direktori `lucians-ascii-motion/`:
+Run these commands from inside `lucians-ascii-motion/`:
 
 ### 1. Sunset Meadow (`main.py`)
 
 ```bash
-# Jalankan jendela interaktif
+# Open interactive window
 python main.py
 
-# Playback live true-color ANSI langsung di terminal
+# Play live true-color ANSI art directly in the terminal
 python main.py --terminal
 
-# Ekspor headless MP4 H.264 loop mulus untuk IG Feed (1080x1080)
+# Export seamless 1080x1080 H.264 MP4 loop (10s @ 30 FPS)
 python main.py --cols 270 --fps 30 --seconds 10 --loop --export output/sunset_feed.mp4
 
-# Ekspor headless MP4 H.264 loop mulus untuk IG Reels (1080x1920)
+# Export seamless 1080x1920 vertical H.264 MP4 loop (10s @ 30 FPS)
 python main.py --cols 270 --fps 30 --seconds 10 --loop --reels --export output/sunset_reels.mp4
 ```
 
 ### 2. 7-Cat Afternoon Street (`cat_room.py`)
 
 ```bash
-# Jalankan jendela interaktif
+# Open interactive window
 python cat_room.py
 
-# Ekspor headless MP4 H.264 loop mulus 30 detik untuk IG Feed (1080x1080)
+# Export seamless 1080x1080 H.264 MP4 loop (30s @ 30 FPS)
 python cat_room.py --cols 270 --fps 30 --seconds 30 --export output/cat_street_feed_30s.mp4
 
-# Ekspor headless MP4 H.264 loop mulus 30 detik untuk IG Reels (1080x1920)
+# Export seamless 1080x1920 vertical H.264 MP4 loop (30s @ 30 FPS)
 python cat_room.py --cols 270 --fps 30 --seconds 30 --reels --export output/cat_street_reels_30s.mp4
 ```
 
 ---
 
-## Kontrol Keyboard
+## Keyboard Controls
 
-| Tombol | Fungsi |
+| Key | Action |
 |---|---|
-| `SPACE` | Pause / lanjutkan animasi |
-| `UP` / `DOWN` | Naikkan / turunkan kecepatan awan (`main.py`) |
-| `LEFT` / `RIGHT` | Kurangi / tambah jumlah partikel (`main.py`) |
-| `M` | Tampilkan / sembunyikan debug view masker (`main.py`) |
-| `C` | Toggle mode warna true-color vs mode klasik |
-| `H` | Sembunyikan / tampilkan HUD |
-| `S` | Simpan screenshot ke `output/` |
-| `R` | Mulai / hentikan rekaman video MP4 ke `output/` |
-| `ESC` | Keluar |
+| `SPACE` | Pause / resume animation |
+| `UP` / `DOWN` | Increase / decrease cloud speed (`main.py`) |
+| `LEFT` / `RIGHT` | Decrease / increase particle count (`main.py`) |
+| `M` | Toggle mask debug overlay (`main.py`) |
+| `C` | Toggle true-color mode vs classic color mode |
+| `H` | Show / hide HUD overlay |
+| `S` | Save PNG screenshot to `output/` |
+| `R` | Start / stop MP4 video recording to `output/` |
+| `ESC` | Quit |
 
 ---
 
-## Alur Menambah Karya ASCII Baru
+## Adding New ASCII Scenes
 
-1. Simpan aset latar (foto/ilustrasi) dan sprite GIF/PNG ke dalam `lucians-ascii-motion/assets/`.
-2. Buat skrip scene baru di `lucians-ascii-motion/` (mengikuti pola `cat_room.py`) dengan memanfaatkan `AsciiRenderer`, `TerminalHud`, serta `_open_mp4_writer` / `_frame_for_reels` agar langsung mendukung ekspor IG Feed & Reels.
-3. Simpan hasil render berat di `lucians-ascii-motion/output/` (otomatis diabaikan Git), lalu ambil satu thumbnail ringan ke `docs/previews/`.
-4. Tambahkan preview dan perintah CLI karya baru ke tabel Showcase di `README.md`, lalu commit dan push ke GitHub.
+1. Place your background photo and any sprite GIF/PNG assets inside `lucians-ascii-motion/assets/`.
+2. Create a new scene script in `lucians-ascii-motion/` (using `cat_room.py` as a template) wired to `AsciiRenderer`, `TerminalHud`, `_open_mp4_writer`, and `_frame_for_reels`.
+3. Render heavy videos locally into `lucians-ascii-motion/output/` (ignored by Git), and save a compact preview JPEG under `docs/previews/`.
+4. Add the new preview and CLI usage to the Showcase table in `README.md`, then commit and push.
 
 ---
 
