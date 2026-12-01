@@ -4,10 +4,10 @@
   <img src="docs/banner.svg" alt="luciASCII" width="100%" />
 </p>
 
-**Living scenes rendered in colored ASCII.**
+**Frame by frame. Character by character.**
 
 <p align="center">
-  <a href="https://instagram.com/lucians.ascii"><img src="https://img.shields.io/badge/CREATOR-@LUCIANS.ASCII-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Creator @lucians.ascii" /></a>
+  <a href="https://instagram.com/lucians.ascii"><img src="https://img.shields.io/badge/INSTAGRAM-@LUCIANS.ASCII-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram @lucians.ascii" /></a>
   <img src="https://img.shields.io/badge/PYTHON-3.10+-000000?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
   <img src="https://img.shields.io/badge/NUMPY-VECTORIZED-013243?style=for-the-badge&logo=numpy&logoColor=white" alt="NumPy Vectorized" />
   <img src="https://img.shields.io/badge/OPENCV-FX_%26_VIDEO-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white" alt="OpenCV FX & Video" />
