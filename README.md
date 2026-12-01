@@ -1,14 +1,8 @@
 <div align="center">
 
-```text
- mmmm                             ##        mm       mmmm       mmmm    mmmmmm    mmmmmm  
- ""##                             ""       ####    m#""""#    ##""""#   ""##""    ""##""  
-   ##      ##    ##   m#####m   ####       ####    ##m       ##"          ##        ##    
-   ##      ##    ##  ##"    "     ##      ##  ##    "####m   ##           ##        ##    
-   ##      ##    ##  ##           ##      ######        "##  ##m          ##        ##    
-   ##mmm   ##mmm###  "##mmmm#  mmm##mmm  m##  ##m  #mmmmm#"   ##mmmm#   mm##mm    mm##mm  
-    """"    """" ""    """""   """"""""  ""    ""   """""       """"    """"""    """"""  
-```
+<p align="center">
+  <img src="docs/banner.svg" alt="luciASCII" width="100%" />
+</p>
 
 **Living scenes rendered in colored ASCII.**
 
@@ -33,19 +27,23 @@ Real-time colored ASCII motion engine in Python with interactive window playback
 
 <table>
   <tr>
-    <td width="50%" align="center">
+    <td width="50%" align="center" valign="top">
       <img src="docs/previews/sunset_meadow.jpg" alt="Sunset Meadow ASCII Motion" width="100%" />
+      <br /><br />
+      <strong>1. Sunset Meadow</strong>
       <br />
-      <strong>1. Sunset Meadow</strong> (<code>lucians-ascii-motion/main.py</code>)
-      <br />
-      <sub>Misty golden sunset with two-layer parallax clouds, blinking airplane silhouette, mask-driven hair/tree/grass sway, live true-color ANSI terminal playback (<code>--terminal</code>), and seamless loop export in square (<code>1080×1080</code>) or vertical (<code>1080×1920</code>) format.</sub>
+      <code>lucians-ascii-motion/main.py</code>
+      <br /><br />
+      <sub>Misty golden sunset with parallax clouds, blinking plane beacon, mask-driven foliage sway, live ANSI terminal mode, and 1080×1080 / 1080×1920 MP4 loops.</sub>
     </td>
-    <td width="50%" align="center">
+    <td width="50%" align="center" valign="top">
       <img src="docs/previews/cat_street.jpg" alt="7-Cat Afternoon Street ASCII Motion" width="100%" />
+      <br /><br />
+      <strong>2. 7-Cat Afternoon Street</strong>
       <br />
-      <strong>2. 7-Cat Afternoon Street</strong> (<code>lucians-ascii-motion/cat_room.py</code>)
-      <br />
-      <sub>35mm golden-hour 1:1 street scene featuring 7 animated cats (including Evil Larry peeking from behind the tree trunk), swaying tree canopy, diagonal sunbeam, drifting leaves, and seamless 30-second loop export in square (<code>1080×1080</code>) or vertical (<code>1080×1920</code>) format.</sub>
+      <code>lucians-ascii-motion/cat_room.py</code>
+      <br /><br />
+      <sub>35mm golden-hour 1:1 street featuring 7 animated cats (with Evil Larry peeking behind the trunk), swaying canopy, sunbeam, falling leaves, and 30s MP4 loops.</sub>
     </td>
   </tr>
 </table>
@@ -57,6 +55,7 @@ Real-time colored ASCII motion engine in Python with interactive window playback
 ```text
 luciASCII/
 ├── docs/
+│   ├── banner.svg                # Gradient ASCII header banner for README
 │   └── previews/                 # Lightweight preview thumbnails (720x720) for README
 │       ├── sunset_meadow.jpg
 │       └── cat_street.jpg
