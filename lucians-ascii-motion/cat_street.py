@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 
 import config
-from main import _frame_for_reels, _open_mp4_writer, _timestamp
+from sunset_meadow import _frame_for_reels, _open_mp4_writer, _timestamp
 from src.hud import TerminalHud
 from src.renderer import AsciiRenderer, compute_luma, grade_legacy, sample_cell_grid
 
