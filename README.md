@@ -1,7 +1,7 @@
 <div align="center">
 
 <p align="center">
-  <img src="docs/banner.svg" alt="luciASCII" width="100%" />
+  <img src="docs/banner-manga.svg" alt="luciASCII" width="100%" />
 </p>
 
 **Frame by frame. Character by character.**
@@ -55,7 +55,7 @@ Real-time colored ASCII motion engine in Python with interactive window playback
 ```text
 luciASCII/
 ├── docs/
-│   ├── banner.svg                # Gradient ASCII header banner for README
+│   ├── banner-manga.svg          # Gradient ASCII header banner for README
 │   └── previews/                 # Lightweight preview thumbnails (720x720) for README
 │       ├── sunset_meadow.jpg
 │       └── cat_street.jpg
