@@ -6,14 +6,19 @@ import argparse
 from dataclasses import dataclass
 import math
 from pathlib import Path
+import sys
 import cv2
 import numpy as np
 from PIL import Image
 
-import config
-from sunset_meadow import _frame_for_reels, _open_mp4_writer, _timestamp
-from src.hud import TerminalHud
-from src.renderer import AsciiRenderer, compute_luma, grade_legacy, sample_cell_grid
+ROOT_DIR = Path(__file__).resolve().parents[1]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from engine import config
+from engine.hud import TerminalHud
+from engine.renderer import AsciiRenderer, compute_luma, grade_legacy, sample_cell_grid
+from engine.video import frame_for_vertical, open_mp4_writer, timestamp
 
 LOOP_SECONDS_DEFAULT: float = 9.0
 CAT_EXTRA_CHARS: tuple[str, ...] = config.PARTICLE_CHARS + ("~", ">", "+", "-", "*")
@@ -44,7 +49,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--bg-path",
         type=Path,
-        default=config.ASSETS_DIR / "cat_bg.jpg",
+        default=config.CAT_STREET_BG,
         help="Path to street background photo.",
     )
     parser.add_argument("--cols", type=int, default=config.DEFAULT_COLS, help="Grid width in columns.")
@@ -220,17 +225,17 @@ class CatFeedScene:
 
         # All-ground staggered placement + Evil Larry peeking from behind tree trunk
         specs = [
-            ("cat_larry.gif",   int(round(self.rows * 0.145)), 0.268, 0.728, 1, 0.20, 0.0, 2, 1, 0.316, 0.390, False, 1.42, 0.22, 14.0),
-            ("cat_uni.gif",     int(round(self.rows * 0.19)),  0.14,  0.895, 4, 0.35, 0.0, 8, 1, None,  None,  True,  1.0,  1.15, 0.0),
-            ("cat_dumb.gif",    int(round(self.rows * 0.135)), 0.34,  0.865, 1, 0.55, 0.5, 6, 1, None,  None,  True,  1.0,  1.15, 0.0),
-            ("cat_tabby.gif",   int(round(self.rows * 0.155)), 0.56,  0.910, 3, 0.35, 0.0, 6, 1, None,  None,  True,  1.0,  1.15, 0.0),
-            ("cat_feeding.gif", int(round(self.rows * 0.175)), 0.77,  0.86,  2, 0.30, 0.0, 6, 1, None,  None,  True,  1.0,  1.15, 0.0),
-            ("cats.gif",        int(round(self.rows * 0.13)),  0.84,  0.992, 4, 0.35, 0.0, 8, 2, None,  None,  True,  1.0,  1.15, 0.0),
+            ("larry.gif",   int(round(self.rows * 0.145)), 0.268, 0.728, 1, 0.20, 0.0, 2, 1, 0.316, 0.390, False, 1.42, 0.22, 14.0),
+            ("uni.gif",     int(round(self.rows * 0.19)),  0.14,  0.895, 4, 0.35, 0.0, 8, 1, None,  None,  True,  1.0,  1.15, 0.0),
+            ("dumb.gif",    int(round(self.rows * 0.135)), 0.34,  0.865, 1, 0.55, 0.5, 6, 1, None,  None,  True,  1.0,  1.15, 0.0),
+            ("tabby.gif",   int(round(self.rows * 0.155)), 0.56,  0.910, 3, 0.35, 0.0, 6, 1, None,  None,  True,  1.0,  1.15, 0.0),
+            ("feeding.gif", int(round(self.rows * 0.175)), 0.77,  0.86,  2, 0.30, 0.0, 6, 1, None,  None,  True,  1.0,  1.15, 0.0),
+            ("duo.gif",     int(round(self.rows * 0.13)),  0.84,  0.992, 4, 0.35, 0.0, 8, 2, None,  None,  True,  1.0,  1.15, 0.0),
         ]
         self.cats: list[CatActor] = []
         for fname, t_rows, xc, yb, cycles, hop_a, sway_a, bob_f, c_cnt_val, occ_x, peek_x, sh_flag, b_boost, s_scale, rot_d in specs:
             rgbs, alphas, r_cnt, c_cnt = load_sprite_frames(
-                config.ASSETS_DIR / fname,
+                config.CAT_STREET_SPRITES_DIR / fname,
                 t_rows,
                 brightness_boost=b_boost,
                 sat_scale=s_scale,
@@ -434,7 +439,7 @@ def run_export(args: argparse.Namespace) -> None:
     total_frames = max(1, int(round(args.seconds * args.fps)))
     dt = 1.0 / float(args.fps)
     out_w, out_h = (1080, 1920) if args.reels else (renderer.width_px, renderer.height_px)
-    writer = _open_mp4_writer(args.export, out_w, out_h, args.fps)
+    writer = open_mp4_writer(args.export, out_w, out_h, args.fps)
 
     try:
         for i in range(total_frames):
@@ -458,7 +463,7 @@ def run_export(args: argparse.Namespace) -> None:
             )
             out_rgb = pygame.surfarray.array3d(surface).swapaxes(0, 1)
             if args.reels:
-                out_rgb = _frame_for_reels(out_rgb)
+                out_rgb = frame_for_vertical(out_rgb)
             writer.write(cv2.cvtColor(out_rgb, cv2.COLOR_RGB2BGR))
     finally:
         writer.release()
@@ -508,13 +513,13 @@ def run_window(args: argparse.Namespace) -> None:
                     elif event.key == pygame.K_h:
                         hud.visible = not hud.visible
                     elif event.key == pygame.K_s:
-                        shot_path = config.OUTPUT_DIR / f"cat_feed_{_timestamp()}.png"
+                        shot_path = config.OUTPUT_DIR / f"cat_feed_{timestamp()}.png"
                         pygame.image.save(screen, str(shot_path))
                         print(f"Saved screenshot: {shot_path}")
                     elif event.key == pygame.K_r:
                         if recorder is None:
-                            record_path = config.OUTPUT_DIR / f"cat_feed_{_timestamp()}.mp4"
-                            recorder = _open_mp4_writer(
+                            record_path = config.OUTPUT_DIR / f"cat_feed_{timestamp()}.mp4"
+                            recorder = open_mp4_writer(
                                 record_path, renderer.width_px, renderer.height_px, args.fps
                             )
                             print(f"Recording started: {record_path}")

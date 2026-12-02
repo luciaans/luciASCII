@@ -7,8 +7,8 @@ import cv2
 import numpy as np
 from PIL import Image
 
-import config
-from src.renderer import compute_luma
+from engine import config
+from engine.renderer import compute_luma
 
 
 def _soft_blur(mask: np.ndarray, sigma: float = config.MASK_BLUR_SIGMA) -> np.ndarray:

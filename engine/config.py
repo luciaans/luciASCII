@@ -2,11 +2,17 @@
 
 from pathlib import Path
 
-BASE_DIR: Path = Path(__file__).resolve().parent
+BASE_DIR: Path = Path(__file__).resolve().parents[1]
 ASSETS_DIR: Path = BASE_DIR / "assets"
-REFERENCE_IMAGE: Path = ASSETS_DIR / "reference.jpg"
-MASKS_DIR: Path = ASSETS_DIR / "masks"
 OUTPUT_DIR: Path = BASE_DIR / "output"
+
+SUNSET_ASSETS_DIR: Path = ASSETS_DIR / "sunset_meadow"
+REFERENCE_IMAGE: Path = SUNSET_ASSETS_DIR / "background.jpg"
+MASKS_DIR: Path = SUNSET_ASSETS_DIR / "masks"
+
+CAT_STREET_ASSETS_DIR: Path = ASSETS_DIR / "cat_street"
+CAT_STREET_BG: Path = CAT_STREET_ASSETS_DIR / "background.jpg"
+CAT_STREET_SPRITES_DIR: Path = CAT_STREET_ASSETS_DIR / "sprites"
 
 # Grid & glyph rendering
 DEFAULT_COLS: int = 220

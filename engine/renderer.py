@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 import pygame
 
-import config
+from engine import config
 
 
 def compute_luma(rgb: np.ndarray) -> np.ndarray:

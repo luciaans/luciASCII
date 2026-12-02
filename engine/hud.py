@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pygame
 
-import config
+from engine import config
 
 
 class TerminalHud:

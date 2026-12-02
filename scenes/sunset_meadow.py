@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime
 import math
 import os
 from pathlib import Path
@@ -14,7 +13,12 @@ import cv2
 import numpy as np
 from PIL import Image
 
-import config
+ROOT_DIR = Path(__file__).resolve().parents[1]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from engine import config
+from engine.video import frame_for_vertical, open_mp4_writer, save_gif, timestamp
 
 
 def parse_args() -> argparse.Namespace:
@@ -32,75 +36,15 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def _timestamp() -> str:
-    return datetime.now().strftime("%Y%m%d_%H%M%S")
-
-
-def _open_mp4_writer(path: Path, width: int, height: int, fps: int) -> cv2.VideoWriter:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if os.name == "nt":
-        writer = cv2.VideoWriter(
-            str(path),
-            cv2.CAP_MSMF,
-            cv2.VideoWriter_fourcc(*"H264"),
-            float(fps),
-            (width, height),
-        )
-        if writer.isOpened():
-            return writer
-        writer.release()
-    fourcc = cv2.VideoWriter_fourcc(*config.MP4_FOURCC)
-    writer = cv2.VideoWriter(str(path), fourcc, float(fps), (width, height))
-    if not writer.isOpened():
-        raise RuntimeError(f"Failed to open video writer for {path}")
-    return writer
-
-
-def _frame_for_reels(frame_rgb: np.ndarray) -> np.ndarray:
-    """Center square/landscape frame onto a 1080x1920 dark IG Reels canvas."""
-    fh, fw = frame_rgb.shape[:2]
-    target_w, target_h = 1080, 1920
-    if fw != target_w or fh > target_h:
-        scale = min(target_w / max(fw, 1), target_h / max(fh, 1))
-        nw = max(1, int(round(fw * scale)))
-        nh = max(1, int(round(fh * scale)))
-        interp = (
-            cv2.INTER_NEAREST
-            if (scale >= 1.0 and abs(scale - round(scale)) < 1e-6)
-            else (cv2.INTER_AREA if scale < 1.0 else cv2.INTER_LANCZOS4)
-        )
-        frame_rgb = cv2.resize(frame_rgb, (nw, nh), interpolation=interp)
-        fh, fw = frame_rgb.shape[:2]
-    canvas = np.full((target_h, target_w, 3), config.BG_COLOR, dtype=np.uint8)
-    y0 = (target_h - fh) // 2
-    x0 = (target_w - fw) // 2
-    canvas[y0 : y0 + fh, x0 : x0 + fw] = frame_rgb
-    return canvas
-
-
-def _save_gif(frames_rgb: list[np.ndarray], path: Path, fps: int) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    duration_ms = max(20, int(round(1000.0 / max(fps, 1))))
-    pil_frames = [Image.fromarray(f).quantize(colors=128, method=Image.Quantize.FASTOCTREE) for f in frames_rgb]
-    pil_frames[0].save(
-        path,
-        save_all=True,
-        append_images=pil_frames[1:],
-        duration=duration_ms,
-        loop=0,
-        optimize=True,
-    )
-
-
 def run_export(args: argparse.Namespace) -> None:
     """Headless offline export to MP4 and/or GIF without opening a window."""
     os.environ["SDL_VIDEODRIVER"] = "dummy"
     import pygame
-    from src.renderer import AsciiRenderer, load_reference_grid, preprocess_true_color
-    from src.masks import load_masks
-    from src.effects import MotionEngine
-    from src.particles import ParticleSystem
-    from src.hud import TerminalHud
+    from engine.renderer import AsciiRenderer, load_reference_grid, preprocess_true_color
+    from engine.masks import load_masks
+    from engine.effects import MotionEngine
+    from engine.particles import ParticleSystem
+    from engine.hud import TerminalHud
 
     pygame.init()
     cols = args.cols or config.DEFAULT_COLS
@@ -138,11 +82,11 @@ def run_export(args: argparse.Namespace) -> None:
             if args.gif:
                 gif_path = args.export.with_suffix(".gif")
     elif args.gif:
-        gif_path = config.OUTPUT_DIR / f"lucians_{_timestamp()}.gif"
+        gif_path = config.OUTPUT_DIR / f"lucians_{timestamp()}.gif"
 
     out_w, out_h = (1080, 1920) if args.reels else (renderer.width_px, renderer.height_px)
     writer = (
-        _open_mp4_writer(mp4_path, out_w, out_h, args.fps)
+        open_mp4_writer(mp4_path, out_w, out_h, args.fps)
         if mp4_path is not None
         else None
     )
@@ -151,7 +95,7 @@ def run_export(args: argparse.Namespace) -> None:
 
     try:
         if args.loop:
-            from src.renderer import compute_luma
+            from engine.renderer import compute_luma
 
             overlap = max(1, min(total_frames // 2, int(round(3.0 * args.fps))))
             rgb_buf: list[np.ndarray] = []
@@ -197,7 +141,7 @@ def run_export(args: argparse.Namespace) -> None:
                 )
                 out_rgb = pygame.surfarray.array3d(surface).swapaxes(0, 1)
                 if args.reels:
-                    out_rgb = _frame_for_reels(out_rgb)
+                    out_rgb = frame_for_vertical(out_rgb)
                 if writer is not None:
                     writer.write(cv2.cvtColor(out_rgb, cv2.COLOR_RGB2BGR))
                 if gif_path is not None and (i % gif_stride == 0):
@@ -221,7 +165,7 @@ def run_export(args: argparse.Namespace) -> None:
                 )
                 out_rgb = pygame.surfarray.array3d(surface).swapaxes(0, 1)
                 if args.reels:
-                    out_rgb = _frame_for_reels(out_rgb)
+                    out_rgb = frame_for_vertical(out_rgb)
                 if writer is not None:
                     writer.write(cv2.cvtColor(out_rgb, cv2.COLOR_RGB2BGR))
                 if gif_path is not None and (i % gif_stride == 0):
@@ -235,18 +179,18 @@ def run_export(args: argparse.Namespace) -> None:
         print(f"Exported MP4: {mp4_path} ({total_frames} frames @ {args.fps} fps)")
     if gif_path is not None and gif_frames:
         gif_fps = max(1, args.fps // gif_stride)
-        _save_gif(gif_frames, gif_path, gif_fps)
+        save_gif(gif_frames, gif_path, gif_fps)
         print(f"Exported GIF: {gif_path} ({len(gif_frames)} frames @ {gif_fps} fps)")
 
 
 def run_window(args: argparse.Namespace) -> None:
     """Interactive real-time pygame window with keyboard controls."""
     import pygame
-    from src.renderer import AsciiRenderer, load_reference_grid, preprocess_true_color
-    from src.masks import build_mask_debug_grid, load_masks
-    from src.effects import MotionEngine
-    from src.particles import ParticleSystem
-    from src.hud import TerminalHud
+    from engine.renderer import AsciiRenderer, load_reference_grid, preprocess_true_color
+    from engine.masks import build_mask_debug_grid, load_masks
+    from engine.effects import MotionEngine
+    from engine.particles import ParticleSystem
+    from engine.hud import TerminalHud
 
     pygame.init()
     cols = args.cols or config.DEFAULT_COLS
@@ -308,13 +252,13 @@ def run_window(args: argparse.Namespace) -> None:
                     elif event.key == pygame.K_h:
                         hud.visible = not hud.visible
                     elif event.key == pygame.K_s:
-                        shot_path = config.OUTPUT_DIR / f"screenshot_{_timestamp()}.png"
+                        shot_path = config.OUTPUT_DIR / f"screenshot_{timestamp()}.png"
                         pygame.image.save(screen, str(shot_path))
                         print(f"Saved screenshot: {shot_path}")
                     elif event.key == pygame.K_r:
                         if recorder is None:
-                            record_path = config.OUTPUT_DIR / f"recording_{_timestamp()}.mp4"
-                            recorder = _open_mp4_writer(
+                            record_path = config.OUTPUT_DIR / f"recording_{timestamp()}.mp4"
+                            recorder = open_mp4_writer(
                                 record_path, renderer.width_px, renderer.height_px, args.fps
                             )
                             print(f"Recording started: {record_path}")
@@ -374,7 +318,7 @@ def _format_ansi_frame(
     bayer: np.ndarray | None = None,
 ) -> str:
     """Format (rows, cols, 3) float32 grid into a 24-bit true-color ANSI frame string."""
-    from src.renderer import AsciiRenderer, compute_luma
+    from engine.renderer import AsciiRenderer, compute_luma
 
     grid_rgb = rgb * vignette[..., None] if apply_vignette else rgb
     grid_luma = compute_luma(grid_rgb) if luma is None else (
@@ -433,15 +377,15 @@ def _format_ansi_frame(
 
 def run_terminal(args: argparse.Namespace) -> None:
     """Render live 24-bit true-color ASCII animation directly inside a terminal."""
-    from src.renderer import (
+    from engine.renderer import (
         load_reference_grid,
         make_bayer_dither,
         make_vignette,
         preprocess_true_color,
     )
-    from src.masks import build_mask_debug_grid, load_masks
-    from src.effects import MotionEngine
-    from src.particles import ParticleSystem
+    from engine.masks import build_mask_debug_grid, load_masks
+    from engine.effects import MotionEngine
+    from engine.particles import ParticleSystem
 
     try:
         import msvcrt

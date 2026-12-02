@@ -6,8 +6,8 @@ import math
 import cv2
 import numpy as np
 
-import config
-from src.renderer import compute_luma
+from engine import config
+from engine.renderer import compute_luma
 
 
 def _build_seamless_sky_tile(rgb: np.ndarray, sky_mask: np.ndarray) -> np.ndarray:

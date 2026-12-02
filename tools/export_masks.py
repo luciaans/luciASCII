@@ -1,4 +1,4 @@
-"""Export auto-generated masks to assets/masks/<name>.png for manual editing."""
+"""Export auto-generated masks to assets/sunset_meadow/masks/<name>.png for manual editing."""
 
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-import config
-from src.masks import generate_auto_masks
+from engine import config
+from engine.masks import generate_auto_masks
 
 
 def export_masks(image_path: Path, out_dir: Path) -> None:

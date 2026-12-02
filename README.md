@@ -29,14 +29,14 @@ Real-time colored ASCII motion engine in Python with interactive window playback
       <br /><br />
       <strong>Sunset Meadow</strong>
       <br />
-      <code>lucians-ascii-motion/sunset_meadow.py</code>
+      <code>scenes/sunset_meadow.py</code>
     </td>
     <td width="50%" align="center" valign="top">
       <img src="docs/previews/cat_street.jpg" alt="7-Cat Afternoon Street ASCII Motion" width="100%" />
       <br /><br />
       <strong>7-Cat Afternoon Street</strong>
       <br />
-      <code>lucians-ascii-motion/cat_street.py</code>
+      <code>scenes/cat_street.py</code>
     </td>
   </tr>
 </table>
@@ -56,27 +56,37 @@ Real-time colored ASCII motion engine in Python with interactive window playback
 
 ```text
 luciASCII/
+├── .gitignore
+├── README.md
+├── requirements.txt
+├── scenes/
+│   ├── __init__.py
+│   ├── sunset_meadow.py          # Scene 1: Sunset Meadow + ANSI terminal + exporter
+│   └── cat_street.py             # Scene 2: 7-Cat Afternoon Street (1:1 & vertical export)
+├── engine/
+│   ├── __init__.py
+│   ├── config.py                 # Grid size, character ramp, color grading, and asset paths
+│   ├── renderer.py               # Vectorized ASCII glyph renderer & true-color grading
+│   ├── effects.py                # Mask-driven motion effects & global wind gusts
+│   ├── masks.py                  # Automatic mask generator & manual PNG loader
+│   ├── particles.py              # Light particles & film grain
+│   ├── hud.py                    # Translucent terminal HUD overlay
+│   └── video.py                  # Shared headless MP4/GIF writer & framing helpers
+├── tools/
+│   └── export_masks.py           # Export auto-generated masks to assets/sunset_meadow/masks/
+├── assets/
+│   ├── sunset_meadow/
+│   │   ├── background.jpg
+│   │   └── masks/                # Optional grayscale override PNGs
+│   └── cat_street/
+│       ├── background.jpg
+│       └── sprites/              # Animated cat GIF sprites (larry, uni, dumb, tabby, feeding, duo)
 ├── docs/
 │   ├── banner-manga.svg          # Monochrome manga-ink ASCII header banner
 │   └── previews/                 # Lightweight 720x720 scene previews for README
 │       ├── sunset_meadow.jpg
 │       └── cat_street.jpg
-└── lucians-ascii-motion/
-    ├── sunset_meadow.py          # Scene 1: Sunset Meadow + ANSI terminal + video/GIF exporter
-    ├── cat_street.py             # Scene 2: 7-Cat Afternoon Street (1:1 & vertical export)
-    ├── config.py                 # Grid size, character ramp, color grading, and paths
-    ├── requirements.txt          # Python dependencies
-    ├── README.md                 # Engine notes & manual mask guide
-    ├── src/
-    │   ├── renderer.py           # Vectorized ASCII glyph renderer & true-color grading
-    │   ├── effects.py            # Mask-driven motion effects & global wind gusts
-    │   ├── masks.py              # Automatic mask generator & manual PNG loader
-    │   ├── particles.py          # Light particles & film grain
-    │   └── hud.py                # Translucent terminal HUD overlay
-    ├── tools/
-    │   └── make_masks.py         # Export generated masks to assets/masks/*.png
-    ├── assets/                   # Reference photos & animated cat GIF sprites
-    └── output/                   # Local rendered videos & screenshots (git-ignored)
+└── output/                       # Local rendered videos & screenshots (git-ignored)
 ```
 
 ---
@@ -85,7 +95,7 @@ luciASCII/
 
 ```bash
 git clone https://github.com/luciaans/luciASCII.git
-cd luciASCII/lucians-ascii-motion
+cd luciASCII
 
 python -m venv .venv
 
@@ -102,38 +112,41 @@ pip install -r requirements.txt
 
 ## Usage & Export
 
-Run these commands from inside `lucians-ascii-motion/`:
+Run all commands from the repository root (`luciASCII/`):
 
-### 1. Sunset Meadow (`sunset_meadow.py`)
+### 1. Sunset Meadow (`scenes/sunset_meadow.py`)
 
 ```bash
 # Open interactive window
-python sunset_meadow.py
+python scenes/sunset_meadow.py
 
 # Stream live true-color ANSI art directly in the terminal
-python sunset_meadow.py --terminal
+python scenes/sunset_meadow.py --terminal
 
 # Export seamless 1080x1080 H.264 MP4 loop (10s @ 30 FPS)
-python sunset_meadow.py --cols 270 --fps 30 --seconds 10 --loop --export output/sunset_feed.mp4
+python scenes/sunset_meadow.py --cols 270 --fps 30 --seconds 10 --loop --export output/sunset_meadow_square.mp4
 
 # Export seamless 1080x1920 vertical H.264 MP4 loop (10s @ 30 FPS)
-python sunset_meadow.py --cols 270 --fps 30 --seconds 10 --loop --reels --export output/sunset_vertical.mp4
+python scenes/sunset_meadow.py --cols 270 --fps 30 --seconds 10 --loop --reels --export output/sunset_meadow_vertical.mp4
 
 # Export animated GIF
-python sunset_meadow.py --export output/sunset_meadow.gif --seconds 6 --gif
+python scenes/sunset_meadow.py --export output/sunset_meadow.gif --seconds 6 --gif
+
+# Export automatic motion masks to PNG for manual touch-ups
+python tools/export_masks.py
 ```
 
-### 2. 7-Cat Afternoon Street (`cat_street.py`)
+### 2. 7-Cat Afternoon Street (`scenes/cat_street.py`)
 
 ```bash
 # Open interactive window
-python cat_street.py
+python scenes/cat_street.py
 
 # Export seamless 1080x1080 H.264 MP4 loop (30s @ 30 FPS)
-python cat_street.py --cols 270 --fps 30 --seconds 30 --export output/cat_street_feed_30s.mp4
+python scenes/cat_street.py --cols 270 --fps 30 --seconds 30 --export output/cat_street_square_30s.mp4
 
 # Export seamless 1080x1920 vertical H.264 MP4 loop (30s @ 30 FPS)
-python cat_street.py --cols 270 --fps 30 --seconds 30 --reels --export output/cat_street_vertical_30s.mp4
+python scenes/cat_street.py --cols 270 --fps 30 --seconds 30 --reels --export output/cat_street_vertical_30s.mp4
 ```
 
 ### CLI Flags
@@ -172,10 +185,10 @@ python cat_street.py --cols 270 --fps 30 --seconds 30 --reels --export output/ca
 
 ## Adding a New Scene
 
-1. Place your background image and any sprite GIF/PNG assets inside `lucians-ascii-motion/assets/`.
-2. Create a new scene script in `lucians-ascii-motion/` using `cat_street.py` as a reference template wired to `AsciiRenderer`, `TerminalHud`, `_open_mp4_writer`, and `_frame_for_reels`.
-3. Render local `.mp4` exports into `lucians-ascii-motion/output/` (git-ignored) and save a `720×720` preview JPEG under `docs/previews/`.
-4. Add the preview and script name to the Showcase table in `README.md`, then commit and push.
+1. Create `assets/<scene_name>/` with a background photo and any animated sprite assets.
+2. Add `scenes/<scene_name>.py` using `scenes/cat_street.py` as a reference template importing `engine.renderer`, `engine.hud`, `engine.config`, and `engine.video`.
+3. Render local `.mp4` exports into `output/` (git-ignored) and save a `720×720` preview JPEG under `docs/previews/`.
+4. Add the preview card and script path to the Showcase table in `README.md`, then commit and push.
 
 ---
 
